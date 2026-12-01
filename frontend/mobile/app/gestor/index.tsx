@@ -3,7 +3,6 @@ import {
   Alert,
   FlatList,
   Linking,
-  Pressable,
   RefreshControl,
   StyleSheet,
   Text,
@@ -21,6 +20,7 @@ import { BarChart } from '@/components/ui/charts/BarChart';
 import { LineChart } from '@/components/ui/charts/LineChart';
 import { AppColors } from '@/constants/colors';
 import { useGestorDashboardViewModel } from '@/viewmodels/useGestorDashboardViewModel';
+import { PressableButton } from '@/components/ui/PressableButton';
 
 export default function GestorScreen() {
   const vm = useGestorDashboardViewModel();
@@ -45,15 +45,13 @@ export default function GestorScreen() {
 
   const header = (
     <View>
-      <Pressable
+      <PressableButton
         onPress={handleOpenWeather}
         accessibilityRole="link"
         accessibilityLabel="Clima e Risco Meteorológico"
         accessibilityHint="Abre o painel meteorológico no navegador externo"
-        style={({ pressed }) => [
-          styles.weatherButton,
-          pressed && styles.weatherButtonPressed,
-        ]}
+        style={[styles.weatherButton]}
+        pressedStyle={styles.weatherButtonPressed}
       >
         <Text style={styles.weatherButtonText}>
           Clima e Risco Meteorológico
@@ -61,7 +59,7 @@ export default function GestorScreen() {
         <Text style={styles.weatherButtonHint}>
           Abrir no navegador externo
         </Text>
-      </Pressable>
+      </PressableButton>
 
       <View style={styles.heroCard}>
         <Text style={styles.heroLabel}>Demanda total</Text>

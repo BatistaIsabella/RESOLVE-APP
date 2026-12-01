@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import {
   Image,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -12,6 +11,7 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/useAuth';
 import { getPostLoginRoute } from '@/contexts/AuthContext';
 import { LoadingScreen } from '@/components/ui/LoadingScreen';
+import { PressableButton } from '@/components/ui/PressableButton';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -68,31 +68,25 @@ export default function HomeScreen() {
 
           <View style={styles.buttonsContainer}>
 
-            <Pressable
-              style={({ pressed }) => [
-                styles.button,
-                styles.denunciaButton,
-                pressed && styles.buttonPressed,
-              ]}
+            <PressableButton
+              style={[styles.button, styles.denunciaButton]}
+              pressedStyle={styles.buttonPressed}
               onPress={() => router.push('/login')}
             >
               <Text style={styles.buttonText}>
                 Faça sua denúncia
               </Text>
-            </Pressable>
+            </PressableButton>
 
-            <Pressable
-              style={({ pressed }) => [
-                styles.button,
-                styles.gestorButton,
-                pressed && styles.buttonPressed,
-              ]}
+            <PressableButton
+              style={[styles.button, styles.gestorButton]}
+              pressedStyle={styles.buttonPressed}
               onPress={() => router.push('/login')}
             >
               <Text style={styles.buttonText}>
                 Sou gestor
               </Text>
-            </Pressable>
+            </PressableButton>
 
           </View>
         </View>

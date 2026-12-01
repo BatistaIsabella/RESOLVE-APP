@@ -12,6 +12,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { SenhaRequisitos } from '@/components/ui/SenhaRequisitos';
 import { useCadastroViewModel } from '@/viewmodels/useCadastroViewModel';
+import { PressableButton } from '@/components/ui/PressableButton';
 
 export default function CadastroScreen() {
   const vm = useCadastroViewModel();
@@ -149,19 +150,16 @@ export default function CadastroScreen() {
               </Text>
             </Pressable>
 
-            <Pressable
-              style={({ pressed }) => [
-                styles.criarButton,
-                pressed && styles.buttonPressed,
-                vm.isLoading && styles.buttonDisabled,
-              ]}
+            <PressableButton
+              style={[styles.criarButton, vm.isLoading && styles.buttonDisabled]}
+              pressedStyle={styles.buttonPressed}
               onPress={vm.handleCadastro}
               disabled={vm.isLoading}
             >
               <Text style={styles.criarButtonText}>
                 {vm.isLoading ? 'CRIANDO...' : 'Criar Conta'}
               </Text>
-            </Pressable>
+            </PressableButton>
 
             <Text style={styles.helperText}>
               Já tem conta?{' '}
