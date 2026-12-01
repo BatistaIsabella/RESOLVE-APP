@@ -1,13 +1,14 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, Text, ViewStyle } from 'react-native';
 import { AppColors } from '@/constants/colors';
+import { PressableButton } from '@/components/ui/PressableButton';
 
 interface PrimaryButtonProps {
   label: string;
   onPress: () => void;
   disabled?: boolean;
   loading?: boolean;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
   small?: boolean;
 }
 
@@ -19,32 +20,28 @@ export function PrimaryButton({
   style,
   small,
 }: PrimaryButtonProps) {
-  const isDisabled = Boolean(disabled || loading);
+  const inativo = Boolean(disabled || loading);
 
   return (
-    <Pressable
+    <PressableButton
       // Leitores de tela anunciam a ação (label) mesmo durante o carregamento,
       // junto com os estados "ocupado" e "desativado".
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: isDisabled, busy: Boolean(loading) }}
-      style={({ pressed }) => [
-        styles.button,
-        small && styles.buttonSmall,
-        isDisabled && styles.disabled,
-        pressed && styles.pressed,
-        style,
-      ]}
+      accessibilityState={{ disabled: inativo, busy: Boolean(loading) }}
+      style={[styles.button, small && styles.buttonSmall, inativo && styles.disabled, style]}
+      pressedStyle={styles.pressed}
       onPress={onPress}
-      disabled={isDisabled}
+      disabled={inativo}
     >
       <Text style={[styles.text, small && styles.textSmall]}>
         {loading ? 'Aguarde...' : label}
       </Text>
-    </Pressable>
+    </PressableButton>
   );
 }
 
+// Estilo fixo (e não className): o NativeWind perde o fundo do Pressable com `active:` e o texto branco some.
 const styles = StyleSheet.create({
   button: {
     backgroundColor: AppColors.primary,

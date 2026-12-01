@@ -1,8 +1,9 @@
 import React from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 
 import { AuthCard, authStyles as s } from '@/components/ui/AuthCard';
 import { useMfaLoginViewModel } from '@/viewmodels/useMfaViewModel';
+import { PressableButton } from '@/components/ui/PressableButton';
 
 // Segunda etapa do login do gestor com verificação em duas etapas.
 export default function MfaScreen() {
@@ -33,13 +34,14 @@ export default function MfaScreen() {
         />
       </View>
 
-      <Pressable
-        style={({ pressed }) => [s.button, pressed && s.buttonPressed, vm.enviando && s.buttonDisabled]}
+      <PressableButton
+        style={[s.button, vm.enviando && s.buttonDisabled]}
+        pressedStyle={s.buttonPressed}
         onPress={vm.confirmar}
         disabled={vm.enviando || vm.desafioAusente}
       >
         <Text style={s.buttonText}>{vm.enviando ? 'VERIFICANDO...' : 'Confirmar'}</Text>
-      </Pressable>
+      </PressableButton>
     </AuthCard>
   );
 }

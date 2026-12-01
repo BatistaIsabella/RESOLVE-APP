@@ -1,9 +1,10 @@
 import React from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 
 import { AuthCard, authStyles as s } from '@/components/ui/AuthCard';
 import { SenhaRequisitos } from '@/components/ui/SenhaRequisitos';
 import { useRedefinirSenhaViewModel } from '@/viewmodels/useRecuperacaoSenhaViewModel';
+import { PressableButton } from '@/components/ui/PressableButton';
 
 export default function RedefinirSenhaScreen() {
   const vm = useRedefinirSenhaViewModel();
@@ -12,9 +13,10 @@ export default function RedefinirSenhaScreen() {
     return (
       <AuthCard title="Senha redefinida" onBack={vm.irParaLogin}>
         <Text style={s.successText}>Pronto! Sua senha foi alterada. Faça login com a nova senha.</Text>
-        <Pressable style={({ pressed }) => [s.button, pressed && s.buttonPressed]} onPress={vm.irParaLogin}>
+        <PressableButton style={[s.button]}
+ pressedStyle={s.buttonPressed} onPress={vm.irParaLogin}>
           <Text style={s.buttonText}>Ir para o login</Text>
-        </Pressable>
+        </PressableButton>
       </AuthCard>
     );
   }
@@ -61,13 +63,14 @@ export default function RedefinirSenhaScreen() {
         />
       </View>
 
-      <Pressable
-        style={({ pressed }) => [s.button, pressed && s.buttonPressed, vm.enviando && s.buttonDisabled]}
+      <PressableButton
+        style={[s.button, vm.enviando && s.buttonDisabled]}
+        pressedStyle={s.buttonPressed}
         onPress={vm.redefinir}
         disabled={vm.enviando}
       >
         <Text style={s.buttonText}>{vm.enviando ? 'SALVANDO...' : 'Salvar nova senha'}</Text>
-      </Pressable>
+      </PressableButton>
 
       <Text style={s.helperText}>O código vale por 30 minutos e só pode ser usado uma vez.</Text>
     </AuthCard>

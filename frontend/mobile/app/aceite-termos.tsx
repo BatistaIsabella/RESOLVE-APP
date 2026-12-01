@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { AuthCard, authStyles as s } from '@/components/ui/AuthCard';
@@ -7,6 +7,7 @@ import { getPostLoginRoute } from '@/contexts/AuthContext';
 import { VERSAO_TERMOS } from '@/constants/termos';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/hooks/useAuth';
+import { PressableButton } from '@/components/ui/PressableButton';
 
 // Aparece para quem ainda não aceitou a versão vigente da política e dos termos
 // (contas criadas antes do aceite existir, ou depois de uma nova versão).
@@ -58,13 +59,14 @@ export default function AceiteTermosScreen() {
 
       {erro ? <Text style={s.errorText}>{erro}</Text> : null}
 
-      <Pressable
-        style={({ pressed }) => [s.button, pressed && s.buttonPressed, enviando && s.buttonDisabled]}
+      <PressableButton
+        style={[s.button, enviando && s.buttonDisabled]}
+        pressedStyle={s.buttonPressed}
         onPress={aceitar}
         disabled={enviando}
       >
         <Text style={s.buttonText}>{enviando ? 'SALVANDO...' : 'Li e aceito'}</Text>
-      </Pressable>
+      </PressableButton>
 
       <Text style={s.helperText}>
         Não concorda?{' '}

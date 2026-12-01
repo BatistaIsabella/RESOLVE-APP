@@ -1,9 +1,10 @@
 import React, { useEffect } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 
 import { AuthCard, authStyles as s } from '@/components/ui/AuthCard';
 import { formatarSegredo } from '@/utils/mfa';
 import { useMfaConfigurarViewModel } from '@/viewmodels/useMfaViewModel';
+import { PressableButton } from '@/components/ui/PressableButton';
 
 // Ativação da verificação em duas etapas: chave, confirmação do primeiro código e códigos de recuperação.
 export default function MfaConfigurarScreen() {
@@ -40,9 +41,10 @@ export default function MfaConfigurarScreen() {
           ))}
         </View>
 
-        <Pressable style={({ pressed }) => [s.button, pressed && s.buttonPressed]} onPress={vm.compartilharCodigos}>
+        <PressableButton style={[s.button]}
+ pressedStyle={s.buttonPressed} onPress={vm.compartilharCodigos}>
           <Text style={s.buttonText}>Salvar ou compartilhar</Text>
-        </Pressable>
+        </PressableButton>
         <Text style={s.helperText}>
           <Text style={s.link} onPress={vm.concluir}>
             Já guardei os códigos, continuar
@@ -74,13 +76,14 @@ export default function MfaConfigurarScreen() {
             </Text>
           </View>
 
-          <Pressable
-            style={({ pressed }) => [s.button, pressed && s.buttonPressed, !vm.configuracao && s.buttonDisabled]}
+          <PressableButton
+            style={[s.button, !vm.configuracao && s.buttonDisabled]}
+            pressedStyle={s.buttonPressed}
             onPress={vm.abrirNoAutenticador}
             disabled={!vm.configuracao}
           >
             <Text style={s.buttonText}>Abrir no autenticador</Text>
-          </Pressable>
+          </PressableButton>
 
           <Text style={s.helperText}>
             <Text style={s.link} onPress={vm.configuracao ? vm.irParaCodigo : undefined}>
@@ -106,13 +109,14 @@ export default function MfaConfigurarScreen() {
             />
           </View>
 
-          <Pressable
-            style={({ pressed }) => [s.button, pressed && s.buttonPressed, vm.carregando && s.buttonDisabled]}
+          <PressableButton
+            style={[s.button, vm.carregando && s.buttonDisabled]}
+            pressedStyle={s.buttonPressed}
             onPress={vm.confirmar}
             disabled={vm.carregando}
           >
             <Text style={s.buttonText}>{vm.carregando ? 'VERIFICANDO...' : 'Ativar'}</Text>
-          </Pressable>
+          </PressableButton>
         </>
       )}
     </AuthCard>

@@ -3,6 +3,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { AuthCard, authStyles as s } from '@/components/ui/AuthCard';
 import { useConfirmarEmailViewModel } from '@/viewmodels/useConfirmarEmailViewModel';
+import { PressableButton } from '@/components/ui/PressableButton';
 
 export default function ConfirmarEmailScreen() {
   const vm = useConfirmarEmailViewModel();
@@ -11,9 +12,10 @@ export default function ConfirmarEmailScreen() {
     return (
       <AuthCard title="E-mail confirmado" onBack={vm.irParaLogin}>
         <Text style={s.successText}>Pronto! Sua conta está ativa. Faça login para entrar.</Text>
-        <Pressable style={({ pressed }) => [s.button, pressed && s.buttonPressed]} onPress={vm.irParaLogin}>
+        <PressableButton style={[s.button]}
+ pressedStyle={s.buttonPressed} onPress={vm.irParaLogin}>
           <Text style={s.buttonText}>Ir para o login</Text>
-        </Pressable>
+        </PressableButton>
       </AuthCard>
     );
   }
@@ -40,13 +42,14 @@ export default function ConfirmarEmailScreen() {
         />
       </View>
 
-      <Pressable
-        style={({ pressed }) => [s.button, pressed && s.buttonPressed, vm.enviando && s.buttonDisabled]}
+      <PressableButton
+        style={[s.button, vm.enviando && s.buttonDisabled]}
+        pressedStyle={s.buttonPressed}
         onPress={vm.confirmar}
         disabled={vm.enviando}
       >
         <Text style={s.buttonText}>{vm.enviando ? 'CONFIRMANDO...' : 'Confirmar e-mail'}</Text>
-      </Pressable>
+      </PressableButton>
 
       {vm.pedeEmail ? (
         <View style={s.field}>
