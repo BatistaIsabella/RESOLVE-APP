@@ -8,30 +8,30 @@ Legenda da avaliação: **Sim**, **Não**, **A confirmar** (verificar no painel 
 
 | Fornecedor | Uso | Criticidade | Dados que recebe | País dos dados |
 |---|---|---|---|---|
-| Render | Aplicação, banco PostgreSQL e Redis | Alta | Usuários e ocorrências (banco), chaves e segredos (variáveis de ambiente) | Estados Unidos (Oregon, confirmado no painel) |
-| GitHub | Código e Actions | Alta | Código, secrets, execução do backup | A confirmar |
-| Bucket externo do backup | Backup do banco | Alta | Dump cifrado do banco | A confirmar |
-| Expo | Atualizações e notificações | Alta | Tokens de notificação e conteúdo das notificações | A confirmar |
-| Provedor de e-mail (SMTP) | Token de recuperação de senha | Média | E-mail do usuário | A confirmar |
-| Google (Gmail) | Solicitações de titulares | Média | Dados enviados pelos titulares | A confirmar |
-| MongoDB Atlas | Análise | Média | Ocorrências pseudonimizadas | A confirmar |
-| Neon | Análise | Média | Ocorrências pseudonimizadas | A confirmar |
-| UptimeRobot | Monitoramento | Baixa | Apenas rotas da API | A confirmar |
+| Servidor próprio (Docker) | Os quatro serviços, PostgreSQL e Redis, pelo `backend/docker-compose.prod.yml` | Alta | Usuários e ocorrências (banco em volume Docker na mesma máquina), chaves e segredos (`.env` da máquina, fora do repositório) | A confirmar com a infra |
+| Cloudflare (Tunnel) | Acesso externo ao servidor (smartcity-api.beholder.app.br), sem portas abertas | Alta | Todo o tráfego da API em texto claro, porque o HTTPS termina na Cloudflare (inclusive senhas e dados das ocorrências) | A confirmar |
+| GitHub | Código e Actions | Alta | Código e secrets; o fluxo de backup está no Actions, mas ainda não roda em produção | A confirmar |
+| Bucket externo do backup | Backup do banco | Alta | Dump cifrado do banco. Previsto, ainda não criado | A confirmar |
+| Expo | Atualizações e notificações | Alta | Token de notificação de cada aparelho e conteúdo das notificações | A confirmar |
+| Google (Gmail/SMTP) | Envio do token de recuperação de senha e caixa privacidaderesolve@gmail.com | Média | E-mail do usuário e dados enviados pelos titulares. A senha de app do SMTP fica em variável de ambiente, no `.env` do servidor | A confirmar |
+| MongoDB Atlas | Análise (versão bruta) | Média | Ocorrências ainda com o e-mail do solicitante | A confirmar |
+| Neon | Análise (versão tratada) | Média | Ocorrências com o e-mail pseudonimizado | A confirmar |
 | Prefect | Orquestração da pipeline | Baixa | Apenas rotas da API | A confirmar |
+
+O UptimeRobot saiu da lista: ele só mantinha os serviços acordados no plano gratuito do Render e deixou de ser necessário no servidor próprio.
 
 ## Avaliação pelos critérios do item 6.2
 
 | Fornecedor | Criptografia (trânsito e repouso) | MFA nas contas | ISO 27001 ou SOC 2 | DPA | Exportação em formato padrão |
 |---|---|---|---|---|---|
-| Render | A confirmar | A confirmar | A confirmar | A confirmar | Sim (PostgreSQL, `pg_dump`) |
+| Servidor próprio (Docker) | A confirmar (criptografia do disco) | A confirmar | Não se aplica | Não se aplica | Sim (PostgreSQL, `pg_dump`) |
+| Cloudflare (Tunnel) | A confirmar | A confirmar | A confirmar | A confirmar | Não se aplica |
 | GitHub | A confirmar | A confirmar | A confirmar | A confirmar | Sim (git) |
 | Bucket externo do backup | A confirmar | A confirmar | A confirmar | A confirmar | Sim (objetos S3) |
 | Expo | A confirmar | A confirmar | A confirmar | A confirmar | A confirmar |
-| Provedor de e-mail (SMTP) | A confirmar | A confirmar | A confirmar | A confirmar | Não se aplica |
-| Google (Gmail) | A confirmar | A confirmar | A confirmar | A confirmar | A confirmar |
+| Google (Gmail/SMTP) | A confirmar | A confirmar | A confirmar | A confirmar | A confirmar |
 | MongoDB Atlas | A confirmar | A confirmar | A confirmar | A confirmar | A confirmar |
 | Neon | A confirmar | A confirmar | A confirmar | A confirmar | Sim (PostgreSQL) |
-| UptimeRobot | A confirmar | A confirmar | A confirmar | A confirmar | Não se aplica |
 | Prefect | A confirmar | A confirmar | A confirmar | A confirmar | Não se aplica |
 
 ## Acesso (item 6.4)
@@ -46,4 +46,4 @@ Legenda da avaliação: **Sim**, **Não**, **A confirmar** (verificar no painel 
 - Imagens Docker com tag de versão exata (`node`, `redis`, `postgres`, `cloudflared`).
 - `npm audit` no Quality Gate (`.github/workflows/regressao.yml`) e Dependabot (`.github/dependabot.yml`).
 - Python (pipeline Prefect): este repositório não contém a pipeline nem arquivo de requisitos. No repositório onde ela estiver, fixar as versões em `requirements.txt` com `==`.
-- Pendência: o app mobile (`frontend/mobile`) ainda tem vulnerabilidades altas na cadeia de ferramentas do Expo, que dependem de atualizar o SDK. Ele não faz parte do `npm audit` do Quality Gate por esse motivo.
+- Pendência: o app mobile (`frontend/mobile`) ainda tem vulnerabilidades altas na cadeia de ferramentas do Expo, que dependem de atualizar o SDK. No Quality Gate, o `npm audit` do mobile é por isso apenas informativo.
