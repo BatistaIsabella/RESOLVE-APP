@@ -515,12 +515,31 @@ export async function listAllDenuncias(
       orderBy: { data_registro: 'desc' },
       skip: pagination.skip,
       take: pagination.limit,
-      include: { imagens: true },
+      select: CAMPOS_LISTAGEM_GESTOR,
     }),
   ]);
 
   return buildPaginatedResult(data, total, pagination);
 }
+
+// A listagem do gestor não leva o e-mail do solicitante (minimização, Entregável 6, item 6.5): ela
+// alimenta a pipeline de análise e o cache do app. O e-mail fica só no detalhe (getDenunciaByIdForGestor).
+// `select`, e não `omit`, porque o Prisma 5 não tem `omit` sem preview; sem o campo cifrado, o e-mail
+// decifrado de lib/prisma.ts também não é calculado.
+const CAMPOS_LISTAGEM_GESTOR = {
+  id_denuncia: true,
+  titulo: true,
+  categoria: true,
+  regiao: true,
+  descricao: true,
+  status: true,
+  prioridade: true,
+  data_registro: true,
+  endereco: true,
+  data_conclusao: true,
+  cidadao_id: true,
+  imagens: true,
+} as const;
 
 export async function getDenunciaByIdForGestor(denunciaId: number, permitidas?: CategoriasPermitidas) {
   const denuncia = await prisma.denuncia.findUnique({

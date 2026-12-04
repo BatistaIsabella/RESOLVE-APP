@@ -17,7 +17,10 @@ export async function saveDemandCache(cache: DemandCache): Promise<void> {
     await AsyncStorage.removeItem(CACHE_KEY);
     return;
   }
-  await AsyncStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+  // O e-mail do solicitante não vai para o aparelho: o AsyncStorage não é cifrado, e no cache do
+  // gestor estariam os e-mails de todos os solicitantes. Sem rede, o detalhe mostra "Não informado".
+  const semEmail = { ...cache, demands: cache.demands.map((d) => ({ ...d, solicitante: '' })) };
+  await AsyncStorage.setItem(CACHE_KEY, JSON.stringify(semEmail));
 }
 
 export async function clearDemandCache(): Promise<void> {

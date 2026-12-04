@@ -159,6 +159,31 @@ describe('TS10 - Escopo do gestor por órgão', () => {
   });
 });
 
+describe('TS10 - Listagem do gestor sem e-mail do solicitante', () => {
+  it('a listagem não traz o e-mail, nem o campo cifrado', async () => {
+    const res = await request(app).get('/demandas/gestor?limit=100').set(bearer(tokenGeral));
+
+    expect(res.status).toBe(200);
+    const doTeste = res.body.data.filter((d: { id_denuncia: number }) =>
+      [denunciaLuz, denunciaLixo, denunciaVia].includes(d.id_denuncia)
+    );
+    expect(doTeste).toHaveLength(3);
+    for (const item of doTeste) {
+      expect(item.email_solicitante).toBeUndefined();
+      expect(item.email_solicitante_cifrado).toBeUndefined();
+      expect(Array.isArray(item.imagens)).toBe(true);
+    }
+    expect(JSON.stringify(res.body)).not.toContain('solicitante.');
+  });
+
+  it('o detalhe continua trazendo o e-mail para o gestor', async () => {
+    const res = await request(app).get(`/demandas/gestor/${denunciaLuz}`).set(bearer(tokenGeral));
+
+    expect(res.status).toBe(200);
+    expect(res.body.email_solicitante).toMatch(/^solicitante\.\d+@test\.com$/);
+  });
+});
+
 describe('TS10 - Data de conclusão', () => {
   it('é gravada ao resolver e apagada ao reabrir', async () => {
     const resolvida = await request(app)

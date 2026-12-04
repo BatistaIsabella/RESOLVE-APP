@@ -209,7 +209,7 @@ O paralelismo real do sistema é alcançado através da sua infraestrutura, tira
 * **Execução no Banco de Dados:** Quando o back-end dispara as requisições concorrentes de métricas, o PostgreSQL executa essas queries de leitura pesada paralelamente em seus próprios processos internos.
 * **Listagens Paginadas com Contagem Paralela (`Promise.all`):** Nas funções `listDenunciasByCidadao` e `listAllDenuncias` do `demand-service`, a contagem total de registros (`COUNT`) e a busca paginada (`findMany`) são disparadas simultaneamente com `Promise.all`. O banco executa ambas as queries em paralelo, reduzindo o tempo de resposta de cada listagem em comparação com execução sequencial.
 * **Aquecimento de Serviços Não-Bloqueante (`Promise.allSettled`):** O `api-gateway` expõe um endpoint `/warmup` que dispara pings simultâneos para os três microsserviços sem aguardar nenhuma resposta (*fire-and-forget*). O uso de `Promise.allSettled` garante que a falha de um serviço não impeça o retorno imediato do gateway — o cliente recebe `200` enquanto os processos são acordados em paralelo.
-* **Workers Paralelos do PostgreSQL:** O PostgreSQL do Supabase é configurado para alocar múltiplos Background Workers para executar varreduras e agregações paralelas na CPU do servidor de banco de dados. Quando o metrics-service dispara as queries analíticas, o banco pode dividir a tabela denuncias em blocos e processar a contagem por categorias em paralelo, utilizando múltiplos núcleos de processamento do servidor.
+* **Workers Paralelos do PostgreSQL:** O PostgreSQL no servidor próprio (Docker) é configurado para alocar múltiplos Background Workers para executar varreduras e agregações paralelas na CPU do servidor de banco de dados. Quando o metrics-service dispara as queries analíticas, o banco pode dividir a tabela denuncias em blocos e processar a contagem por categorias em paralelo, utilizando múltiplos núcleos de processamento do servidor.
 
 ### 🛡️ Otimização, Resiliência e Segurança
 Técnicas rigorosas foram implementadas para proteger a memória, o tempo de resposta e a estabilidade do servidor:
@@ -223,7 +223,7 @@ Técnicas rigorosas foram implementadas para proteger a memória, o tempo de res
 * **`upsert` Atômico para Resolução de Identidade:** As funções `resolveCidadaoId` e `resolveGestorId` utilizam `prisma.upsert` ao invés de `SELECT + INSERT` em operações separadas. Isso elimina a *race condition* onde duas requisições simultâneas do mesmo usuário tentariam inserir o mesmo registro no banco, causando violação de chave única.
 * **Atualização Local sem Re-fetch Total:** Ao alterar o status ou a prioridade de uma demanda, a interface atualiza apenas o registro afetado no estado local (Zustand no web, Context API no mobile) com base na resposta da API, sem disparar um novo carregamento de todas as demandas. Isso reduz o número de requisições desnecessárias e mantém a interface responsiva.
 * **Persistência Seletiva no Frontend web (`partialize`):** O estado global do Zustand utiliza a opção `partialize` para persistir no `localStorage` apenas os dados essenciais de sessão (`token`, `role`, `userEmail`, `userName`). Dados volumosos e potencialmente desatualizados como `demands`, `filters` e `apiMetrics` são **excluídos da persistência**, evitando leitura de cache obsoleto e consumo desnecessário de armazenamento local.
-* **Monitoramento Ativo contra Cold Start (UptimeRobot + `/warmup`):** Um monitor externo (UptimeRobot) acessa o endpoint `/warmup` do gateway a cada 5 minutos, mantendo todos os microsserviços do Render em execução contínua. Sem esse mecanismo, o plano gratuito hiberna os serviços após 15 minutos de inatividade, causando cold starts de aproximadamente 30 segundos para o próximo usuário que acessar a plataforma.
+* **Endpoint `/warmup` (legado do Render):** Na fase em que os serviços rodavam no plano gratuito do Render, que hiberna após 15 minutos sem uso, um monitor externo (UptimeRobot) acessava o `/warmup` do gateway a cada 5 minutos para evitar cold starts. No servidor próprio (Docker) os contêineres ficam sempre ativos, e o monitor deixou de ser necessário.
 * **Sessão Segura no Mobile:** No app mobile, só a sessão (token, papel, nome e e-mail) é salva no aparelho, no Keychain/Keystore via `expo-secure-store`, e apenas quando o usuário marca "Mantenha-me conectado".
 * **Minimização de Escrita via Enums Nativos:** A otimização do armazenamento e da paginação no banco é impulsionada pelo uso de CREATE TYPE ... AS ENUM nas tabelas. Ao invés de trafegar strings longas de texto (como 'REGIAO_METROPOLITANA_DO_RECIFE'), o PostgreSQL armazena internamente esses valores como identificadores numéricos de 4 bytes, reduzindo drasticamente o tamanho do índice em memória e acelerando o tempo de varredura das listagens paginadas.
 
@@ -247,7 +247,7 @@ RESOLVE-APP/
 │   ├── arquitetura/         # Diagramas de modelagem e de arquitetura
 │   └── testes/              # Plano de testes, relatório de bugs, suíte do backend e evidências
 ├── .github/workflows/       # Pipeline de regressão (CI)
-├── render.yaml              # Deploy no Render
+├── render.yaml              # Deploy no Render (legado; produção usa backend/docker-compose.prod.yml)
 └── flake.nix                # Ambiente reprodutível com Nix
 ```
 
